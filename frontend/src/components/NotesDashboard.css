@@ -1,0 +1,413 @@
+.diary-app {
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+    background-color: #141210;
+}
+
+/* ---------- Left Sidebar ---------- */
+.diary-sidebar {
+    width: 290px;
+    min-width: 260px;
+    background-color: #1b1815;
+    border-right: 1px solid #2e2923;
+    display: flex;
+    flex-direction: column;
+    padding: 20px 16px;
+    gap: 14px;
+}
+
+.sidebar-brand {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.sidebar-brand h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.35rem;
+    color: #f5ede0;
+    margin: 0;
+}
+
+.user-pill {
+    font-size: 0.75rem;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background-color: #2c251f;
+    color: #d4b48c;
+    max-width: 110px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.new-page-btn {
+    width: 100%;
+    padding: 10px 14px;
+    background-color: #c8a27a;
+    color: #1b1510;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.92rem;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.new-page-btn:hover {
+    background-color: #d9b58e;
+}
+
+.sidebar-search {
+    width: 100%;
+    padding: 9px 12px;
+    background-color: #24201c;
+    border: 1px solid #352f28;
+    border-radius: 8px;
+    color: #f5ede0;
+    font-size: 0.88rem;
+    outline: none;
+}
+
+.sidebar-search:focus {
+    border-color: #c8a27a;
+}
+
+.entries-list {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-right: 4px;
+}
+
+.entry-item {
+    padding: 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: background-color 0.15s, border-color 0.15s;
+}
+
+.entry-item:hover {
+    background-color: #25211d;
+}
+
+.entry-item.active {
+    background-color: #2d2620;
+    border-color: #c8a27a;
+}
+
+.entry-item h4 {
+    margin: 0 0 4px;
+    font-size: 0.94rem;
+    color: #f5ede0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.entry-item p {
+    margin: 0;
+    font-size: 0.8rem;
+    color: #9e9182;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.sidebar-empty {
+    font-size: 0.85rem;
+    color: #82776b;
+    text-align: center;
+    margin-top: 24px;
+}
+
+.sidebar-logout {
+    padding: 9px;
+    background: none;
+    border: 1px solid #352f28;
+    color: #b7a896;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.88rem;
+}
+
+.sidebar-logout:hover {
+    background-color: #25211d;
+    color: #f5ede0;
+}
+
+/* ---------- Right Desk & Toolbar ---------- */
+.diary-desk {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px 36px 48px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: radial-gradient(circle at top, #1f1b17 0%, #141210 70%);
+}
+
+.page-toolbar {
+    width: 100%;
+    max-width: 820px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.toolbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.page-date {
+    font-size: 0.88rem;
+    color: #b7a896;
+}
+
+.status-badge {
+    font-size: 0.78rem;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background-color: rgba(134, 239, 172, 0.15);
+    color: #86efac;
+}
+
+.toolbar-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.theme-select {
+    padding: 8px 12px;
+    border-radius: 8px;
+    background-color: #24201c;
+    color: #f5ede0;
+    border: 1px solid #38312a;
+    font-size: 0.86rem;
+    cursor: pointer;
+}
+
+.btn-primary {
+    padding: 8px 18px;
+    border: none;
+    border-radius: 8px;
+    background-color: #c8a27a;
+    color: #1b1510;
+    font-weight: 600;
+    font-size: 0.88rem;
+    cursor: pointer;
+}
+
+.btn-primary:hover {
+    background-color: #d9b58e;
+}
+
+.btn-danger {
+    padding: 8px 14px;
+    border: 1px solid rgba(239, 68, 68, 0.35);
+    border-radius: 8px;
+    background-color: rgba(239, 68, 68, 0.12);
+    color: #fca5a5;
+    font-size: 0.86rem;
+    cursor: pointer;
+}
+
+.desk-error {
+    width: 100%;
+    max-width: 820px;
+    background-color: rgba(239, 68, 68, 0.15);
+    color: #fca5a5;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    margin: 0 0 14px;
+}
+
+/* ---------- The Realistic Lined Diary Page ---------- */
+.diary-page {
+    position: relative;
+    width: 100%;
+    max-width: 820px;
+    min-height: 76vh;
+    border-radius: 4px 12px 12px 4px;
+    box-shadow:
+        -6px 0 0 #2b241d,
+        0 20px 50px rgba(0, 0, 0, 0.55);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* Vertical red margin line */
+.page-margin-line {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 62px;
+    width: 1px;
+    pointer-events: none;
+}
+
+.page-content-area {
+    flex: 1;
+    padding: 36px 44px 28px 82px;
+    display: flex;
+    flex-direction: column;
+}
+
+.page-title-input,
+.page-title-view {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.9rem;
+    font-weight: 600;
+    margin: 0 0 20px;
+    padding: 0 0 10px;
+    border: none;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.12);
+    background: transparent;
+    color: inherit;
+    outline: none;
+    width: 100%;
+    overflow-wrap: break-word;
+    word-break: break-word;
+}
+
+.page-body-input,
+.page-body-view {
+    flex: 1;
+    width: 100%;
+    font-family: 'Lora', serif;
+    font-size: 1.08rem;
+    line-height: 32px;
+    border: none;
+    background: transparent;
+    color: inherit;
+    outline: none;
+    resize: none;
+    min-height: 55vh;
+
+    /* Guarantees perfect word wrapping with zero overflow */
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+    word-break: break-word;
+}
+
+/* Lined paper themes */
+.page-parchment {
+    background-color: #f6eedc;
+    color: #2e241b;
+    background-image: repeating-linear-gradient(
+        to bottom,
+        transparent,
+        transparent 31px,
+        rgba(139, 115, 85, 0.18) 31px,
+        rgba(139, 115, 85, 0.18) 32px
+    );
+    background-position: 0 92px;
+}
+.page-parchment .page-margin-line {
+    background-color: rgba(196, 88, 88, 0.35);
+}
+
+.page-light {
+    background-color: #fffdf9;
+    color: #1f2937;
+    background-image: repeating-linear-gradient(
+        to bottom,
+        transparent,
+        transparent 31px,
+        rgba(148, 163, 184, 0.25) 31px,
+        rgba(148, 163, 184, 0.25) 32px
+    );
+    background-position: 0 92px;
+}
+.page-light .page-margin-line {
+    background-color: rgba(239, 68, 68, 0.28);
+}
+
+.page-dark {
+    background-color: #1d1c22;
+    color: #e4e2ec;
+    background-image: repeating-linear-gradient(
+        to bottom,
+        transparent,
+        transparent 31px,
+        rgba(255, 255, 255, 0.06) 31px,
+        rgba(255, 255, 255, 0.06) 32px
+    );
+    background-position: 0 92px;
+}
+.page-dark .page-title-input,
+.page-dark .page-title-view {
+    border-bottom-color: rgba(255, 255, 255, 0.12);
+}
+.page-dark .page-margin-line {
+    background-color: rgba(200, 162, 122, 0.25);
+}
+
+.page-footer {
+    padding: 12px 44px 16px 82px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.78rem;
+    opacity: 0.55;
+}
+
+@media (max-width: 768px) {
+    .diary-app {
+        flex-direction: column;
+        height: auto;
+        min-height: 100vh;
+        overflow: visible;
+    }
+
+    .diary-sidebar {
+        width: 100%;
+        min-width: 0;
+        height: auto;
+        max-height: none;
+        border-right: none;
+        border-bottom: 1px solid #2e2923;
+        padding: 16px;
+        gap: 10px;
+    }
+
+    /* Gives the notes list a clear visible, scrollable area on mobile */
+    .entries-list {
+        flex: none;
+        min-height: 140px;
+        max-height: 220px;
+        overflow-y: auto;
+    }
+
+    .diary-desk {
+        padding: 16px;
+    }
+
+    .diary-page {
+        min-height: 60vh;
+    }
+
+    .page-margin-line {
+        left: 24px;
+    }
+
+    .page-content-area {
+        padding: 24px 20px 20px 38px;
+    }
+
+    .page-footer {
+        padding: 12px 20px 16px 38px;
+    }
+}
