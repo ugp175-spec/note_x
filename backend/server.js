@@ -34,7 +34,8 @@ const register_schema = new mongoose.Schema({
 
     username : {type: String, required: true, unique: true},
     email : {type: String, required: true, unique: true},
-    password : {type: String, required: true}
+    password : {type: String, required: true},
+    monthlyBudget : {type: Number, default: 0}
 
 });
 
@@ -240,7 +241,6 @@ app.post('/api/auth/login',async(req,res)=>
     }
 })
 
-// GET expenses (supports optional ?month=12&year=2026&category=Food&type=expense)
 app.get('/api/expenses', auth, async (req, res) =>
 {
     try
@@ -286,7 +286,6 @@ app.get('/api/expenses', auth, async (req, res) =>
     }
 });
 
-// GET yearly summary (monthly totals, yearly totals, and category breakdown)
 app.get('/api/expenses/summary', auth, async (req, res) =>
 {
     try
@@ -341,7 +340,6 @@ app.get('/api/expenses/summary', auth, async (req, res) =>
     }
 });
 
-// POST create expense
 app.post('/api/expenses', auth, async (req, res) =>
 {
     try
@@ -365,7 +363,6 @@ app.post('/api/expenses', auth, async (req, res) =>
     }
 });
 
-// PUT update expense
 app.put('/api/expenses/:id', auth, async (req, res) =>
 {
     try
@@ -397,7 +394,6 @@ app.put('/api/expenses/:id', auth, async (req, res) =>
     }
 });
 
-// DELETE expense
 app.delete('/api/expenses/:id', auth, async (req, res) =>
 {
     try
@@ -420,7 +416,48 @@ app.delete('/api/expenses/:id', auth, async (req, res) =>
     }
 });
 
-// Run locally with node/nodemon, export for Vercel serverless
+app.get('/api/user/budget', auth, async (req, res) =>
+{
+    try
+    {
+        const user = await User.findById(req.userId).select('monthlyBudget');
+        if (!user)
+        {
+            return res.status(404).json({ message : "User not found" });
+        }
+        res.json({ monthlyBudget : user.monthlyBudget || 0 });
+    }
+    catch (err)
+    {
+        console.error(err);
+        res.status(500).json({ message : "Failed to fetch budget" });
+    }
+});
+
+app.put('/api/user/budget', auth, async (req, res) =>
+{
+    try
+    {
+        const amount = Math.max(0, Number(req.body.monthlyBudget) || 0);
+        const user = await User.findByIdAndUpdate(
+            req.userId,
+            { monthlyBudget : amount },
+            { new : true }
+        ).select('monthlyBudget');
+
+        if (!user)
+        {
+            return res.status(404).json({ message : "User not found" });
+        }
+        res.json({ monthlyBudget : user.monthlyBudget });
+    }
+    catch (err)
+    {
+        console.error(err);
+        res.status(500).json({ message : "Failed to update budget" });
+    }
+});
+
 if (process.env.NODE_ENV !== 'production')
 {
     const PORT = process.env.PORT || 5000;

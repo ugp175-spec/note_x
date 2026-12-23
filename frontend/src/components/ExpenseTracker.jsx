@@ -4,7 +4,9 @@ import {
     getExpenseSummary,
     createExpense,
     updateExpense,
-    deleteExpense
+    deleteExpense,
+    getBudget,
+    updateBudget
 } from '../services/api';
 import './ExpenseTracker.css';
 
@@ -29,9 +31,8 @@ function ExpenseTracker({ user })
 
     const [expenses, setExpenses] = useState([]);
     const [summary, setSummary] = useState(null);
-    const [budget, setBudget] = useState(() => Number(localStorage.getItem('notex_budget')) || 0);
+    const [budget, setBudget] = useState(0);
 
-    // Form state
     const [editingId, setEditingId] = useState(null);
     const [title, setTitle] = useState('');
     const [amount, setAmount] = useState('');
@@ -50,16 +51,18 @@ function ExpenseTracker({ user })
         setError('');
         try
         {
-            const [list, sum] = await Promise.all([
+            const [list, sum, budgetRes] = await Promise.all([
                 getExpenses({
                     month : selectedMonth,
                     year : selectedYear,
                     category : filterCategory
                 }),
-                getExpenseSummary(selectedYear)
+                getExpenseSummary(selectedYear),
+                getBudget()
             ]);
             setExpenses(list);
             setSummary(sum);
+            setBudget(budgetRes.monthlyBudget || 0);
         }
         catch (err)
         {
@@ -158,45 +161,56 @@ function ExpenseTracker({ user })
     {
         const num = Math.max(0, Number(val) || 0);
         setBudget(num);
-        localStorage.setItem('notex_budget', String(num));
+    };
+
+    const handleBudgetSave = async () =>
+    {
+        try
+        {
+            await updateBudget(budget);
+            showStatus('Budget saved');
+        }
+        catch (err)
+        {
+            setError(err.message);
+        }
     };
 
     const handleExportCSV = () =>
-{
-    const headers = ['Date', 'Title', 'Type', 'Category', 'Amount', 'Note'];
-    const rows = filteredExpenses.map((e) => {
-        const formattedDate = new Date(e.date).toLocaleDateString('en-IN', {
-            day : '2-digit',
-            month : 'short',
-            year : 'numeric'
+    {
+        const headers = ['Date', 'Title', 'Type', 'Category', 'Amount', 'Note'];
+        const rows = filteredExpenses.map((e) => {
+            const formattedDate = new Date(e.date).toLocaleDateString('en-IN', {
+                day : '2-digit',
+                month : 'short',
+                year : 'numeric'
+            });
+
+            return [
+                `"${formattedDate}"`,
+                `"${(e.title || '').replace(/"/g, '""')}"`,
+                e.type,
+                e.category,
+                e.amount,
+                `"${(e.note || '').replace(/"/g, '""')}"`
+            ];
         });
 
-        return [
-            `"${formattedDate}"`,
-            `"${(e.title || '').replace(/"/g, '""')}"`,
-            e.type,
-            e.category,
-            e.amount,
-            `"${(e.note || '').replace(/"/g, '""')}"`
-        ];
-    });
-
-    const csv = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
-    const blob = new Blob([csv], { type : 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `notex-expenses-${selectedYear}-${selectedMonth}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
-};
+        const csv = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+        const blob = new Blob([csv], { type : 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `notex-expenses-${selectedYear}-${selectedMonth}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+    };
 
     const filteredExpenses = expenses.filter((item) =>
         (item.title || '').toLowerCase().includes(search.toLowerCase()) ||
         (item.note || '').toLowerCase().includes(search.toLowerCase())
     );
 
-    // Date-wise grouping
     const groupedByDate = filteredExpenses.reduce((acc, item) =>
     {
         const key = new Date(item.date).toISOString().split('T')[0];
@@ -254,7 +268,6 @@ function ExpenseTracker({ user })
             {error && <p className="desk-error">{error}</p>}
             {statusMsg && <p className="expense-status">{statusMsg}</p>}
 
-            {/* Summary Cards */}
             <section className="summary-grid">
                 <div className="summary-card">
                     <span>{MONTHS[selectedMonth - 1]} Spent</span>
@@ -276,7 +289,6 @@ function ExpenseTracker({ user })
                 </div>
             </section>
 
-            {/* Monthly Budget Bar */}
             <section className="budget-box">
                 <div className="budget-top">
                     <span>Monthly Budget Goal ({MONTHS[selectedMonth - 1]})</span>
@@ -288,6 +300,7 @@ function ExpenseTracker({ user })
                             placeholder="Set budget"
                             value={budget || ''}
                             onChange={(e) => handleBudgetChange(e.target.value)}
+                            onBlur={handleBudgetSave}
                         />
                     </div>
                 </div>
@@ -304,9 +317,7 @@ function ExpenseTracker({ user })
                 )}
             </section>
 
-            {/* Main 2-column layout */}
             <div className="expense-main">
-                {/* Left: Add / Edit Form */}
                 <form className="expense-form" onSubmit={handleSubmit}>
                     <h3>{editingId ? 'Edit Entry' : 'Add Entry'}</h3>
 
@@ -377,7 +388,6 @@ function ExpenseTracker({ user })
                         )}
                     </div>
 
-                    {/* Category Breakdown */}
                     <div className="breakdown-box">
                         <h4>{selectedYear} By Category</h4>
                         {Object.keys(categoryTotals).length === 0 ? (
@@ -404,7 +414,6 @@ function ExpenseTracker({ user })
                     </div>
                 </form>
 
-                {/* Right: Date-Wise List */}
                 <section className="expense-list-panel">
                     <div className="list-filters">
                         <input

@@ -114,3 +114,18 @@ export const deleteExpense = (id) =>
         method : 'DELETE'
     });
 };
+
+export const getBudget = () =>
+{
+    return request('/user/budget', {
+        method : 'GET'
+    });
+};
+
+export const updateBudget = (monthlyBudget) =>
+{
+    return request('/user/budget', {
+        method : 'PUT',
+        body : JSON.stringify({ monthlyBudget })
+    });
+};
