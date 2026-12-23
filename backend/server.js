@@ -3,7 +3,6 @@ const cors = require('cors');
 const bcrypt = require('bcryptjs');
 const jwt  = require('jsonwebtoken');
 const mongoose = require('mongoose');
-const path = require('path');
 require('dotenv').config()
 
 const app = express();
@@ -421,18 +420,14 @@ app.delete('/api/expenses/:id', auth, async (req, res) =>
     }
 });
 
-// Serve the built React frontend
-const frontendDist = path.join(__dirname, '..', 'frontend', 'dist');
-app.use(express.static(frontendDist));
-
-// Any non-API route returns React's index.html
-app.get(/^(?!\/api).*/, (req, res) =>
+// Run locally with node/nodemon, export for Vercel serverless
+if (process.env.NODE_ENV !== 'production')
 {
-    res.sendFile(path.join(frontendDist, 'index.html'));
-});
+    const PORT = process.env.PORT || 5000;
+    app.listen(PORT, () =>
+    {
+        console.log(`Server is running on port ${PORT}`);
+    });
+}
 
-const PORT = process.env.PORT || 5000;
-app.listen(PORT,()=>
-{
-    console.log(`Server is running on port ${PORT}`);
-});
+module.exports = app;
