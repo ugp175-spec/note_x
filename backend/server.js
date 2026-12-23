@@ -39,6 +39,22 @@ const register_schema = new mongoose.Schema({
 
 });
 
+const expense_schema = new mongoose.Schema({
+    userId : {
+        type : mongoose.Schema.Types.ObjectId,
+        ref : 'User',
+        required : true
+    },
+    title : { type : String, required : true },
+    amount : { type : Number, required : true },
+    type : { type : String, enum : ['expense', 'income'], default : 'expense' },
+    category : { type : String, default : 'Other' },
+    date : { type : Date, required : true },
+    note : { type : String, default : '' }
+}, { timestamps : true });
+
+const Expense = mongoose.model('Expense', expense_schema);
+
 const Note = mongoose.model('Note', notes_schema);
 
 const User = mongoose.model('User', register_schema);
@@ -224,6 +240,186 @@ app.post('/api/auth/login',async(req,res)=>
         res.status(500).json({message : "Internal server error"});
     }
 })
+
+// GET expenses (supports optional ?month=12&year=2026&category=Food&type=expense)
+app.get('/api/expenses', auth, async (req, res) =>
+{
+    try
+    {
+        const { month, year, category, type } = req.query;
+        const filter = { userId : req.userId };
+
+        if (category && category !== 'All')
+        {
+            filter.category = category;
+        }
+        if (type && type !== 'All')
+        {
+            filter.type = type;
+        }
+        if (year)
+        {
+            const y = Number(year);
+            if (month)
+            {
+                const m = Number(month) - 1;
+                filter.date = {
+                    $gte : new Date(y, m, 1),
+                    $lt : new Date(y, m + 1, 1)
+                };
+            }
+            else
+            {
+                filter.date = {
+                    $gte : new Date(y, 0, 1),
+                    $lt : new Date(y + 1, 0, 1)
+                };
+            }
+        }
+
+        const expenses = await Expense.find(filter).sort({ date : -1, createdAt : -1 });
+        res.json(expenses);
+    }
+    catch (err)
+    {
+        console.error(err);
+        res.status(500).json({ message : "Failed to fetch expenses" });
+    }
+});
+
+// GET yearly summary (monthly totals, yearly totals, and category breakdown)
+app.get('/api/expenses/summary', auth, async (req, res) =>
+{
+    try
+    {
+        const year = Number(req.query.year) || new Date().getFullYear();
+        const start = new Date(year, 0, 1);
+        const end = new Date(year + 1, 0, 1);
+
+        const entries = await Expense.find({
+            userId : req.userId,
+            date : { $gte : start, $lt : end }
+        });
+
+        const monthly = Array.from({ length : 12 }, (_, i) => ({
+            month : i + 1,
+            expense : 0,
+            income : 0
+        }));
+        const byCategory = {};
+        let totalExpense = 0;
+        let totalIncome = 0;
+
+        for (const item of entries)
+        {
+            const mIdx = new Date(item.date).getMonth();
+            if (item.type === 'income')
+            {
+                monthly[mIdx].income += item.amount;
+                totalIncome += item.amount;
+            }
+            else
+            {
+                monthly[mIdx].expense += item.amount;
+                totalExpense += item.amount;
+                byCategory[item.category] = (byCategory[item.category] || 0) + item.amount;
+            }
+        }
+
+        res.json({
+            year,
+            totalExpense,
+            totalIncome,
+            balance : totalIncome - totalExpense,
+            monthly,
+            byCategory
+        });
+    }
+    catch (err)
+    {
+        console.error(err);
+        res.status(500).json({ message : "Failed to compute summary" });
+    }
+});
+
+// POST create expense
+app.post('/api/expenses', auth, async (req, res) =>
+{
+    try
+    {
+        const { title, amount, type, category, date, note } = req.body;
+        const created = await Expense.create({
+            userId : req.userId,
+            title,
+            amount : Number(amount),
+            type : type || 'expense',
+            category : category || 'Other',
+            date : new Date(date),
+            note : note || ''
+        });
+        res.status(201).json(created);
+    }
+    catch (err)
+    {
+        console.error(err);
+        res.status(400).json({ message : "Invalid expense data" });
+    }
+});
+
+// PUT update expense
+app.put('/api/expenses/:id', auth, async (req, res) =>
+{
+    try
+    {
+        const { title, amount, type, category, date, note } = req.body;
+        const updated = await Expense.findOneAndUpdate(
+            { _id : req.params.id, userId : req.userId },
+            {
+                title,
+                amount : Number(amount),
+                type : type || 'expense',
+                category : category || 'Other',
+                date : new Date(date),
+                note : note || ''
+            },
+            { new : true }
+        );
+
+        if (!updated)
+        {
+            return res.status(404).json({ message : "Expense not found" });
+        }
+        res.json(updated);
+    }
+    catch (err)
+    {
+        console.error(err);
+        res.status(400).json({ message : "Failed to update expense" });
+    }
+});
+
+// DELETE expense
+app.delete('/api/expenses/:id', auth, async (req, res) =>
+{
+    try
+    {
+        const deleted = await Expense.findOneAndDelete({
+            _id : req.params.id,
+            userId : req.userId
+        });
+
+        if (!deleted)
+        {
+            return res.status(404).json({ message : "Expense not found" });
+        }
+        res.json({ message : "Expense deleted successfully" });
+    }
+    catch (err)
+    {
+        console.error(err);
+        res.status(500).json({ message : "Failed to delete expense" });
+    }
+});
 
 // Serve the built React frontend
 const frontendDist = path.join(__dirname, '..', 'frontend', 'dist');

@@ -76,3 +76,41 @@ export const registerUser = (username,email,password) =>
         body : JSON.stringify({username,email,password})
     })
 }
+
+export const getExpenses = (params = {}) =>
+{
+    const qs = new URLSearchParams(params).toString();
+    return request(`/expenses${qs ? `?${qs}` : ''}`, {
+        method : 'GET'
+    });
+};
+
+export const getExpenseSummary = (year) =>
+{
+    return request(`/expenses/summary?year=${year}`, {
+        method : 'GET'
+    });
+};
+
+export const createExpense = (expenseData) =>
+{
+    return request('/expenses', {
+        method : 'POST',
+        body : JSON.stringify(expenseData)
+    });
+};
+
+export const updateExpense = (id, expenseData) =>
+{
+    return request(`/expenses/${id}`, {
+        method : 'PUT',
+        body : JSON.stringify(expenseData)
+    });
+};
+
+export const deleteExpense = (id) =>
+{
+    return request(`/expenses/${id}`, {
+        method : 'DELETE'
+    });
+};
