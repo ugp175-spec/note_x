@@ -9,13 +9,38 @@ const app = express();
 app.use(cors());
 app.use(express.json());    
 
-mongoose.connect(process.env.MONGO_URI)
-.then(()=>
+let isConnected = false;
+
+const connectDB = async () =>
 {
-    console.log("mongo connected successfully");
-}).catch((err)=>
+    if (isConnected && mongoose.connection.readyState === 1)
+    {
+        return;
+    }
+    try
+    {
+        const db = await mongoose.connect(process.env.MONGO_URI);
+        isConnected = db.connections[0].readyState === 1;
+        console.log("mongo connected successfully");
+    }
+    catch (err)
+    {
+        console.error("mongo not connected", err);
+        throw err;
+    }
+};
+
+app.use(async (req, res, next) =>
 {
-    console.log("mongo not connected");
+    try
+    {
+        await connectDB();
+        next();
+    }
+    catch (err)
+    {
+        res.status(500).json({ message : "Database connection failed" });
+    }
 });
 
 const notes_schema = new mongoose.Schema({
